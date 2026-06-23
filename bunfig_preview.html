@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>bunfig.toml Preview — 공유용</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 20px; background:#f8fafc; color:#0f172a; }
+    .wrap{ max-width:1100px; margin:0 auto; }
+    header{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    h1{ font-size:18px; margin:0; }
+    .panels{ display:grid; grid-template-columns:1fr 420px; gap:16px; }
+    .card{ background:#fff; border:1px solid #e6eef8; border-radius:8px; padding:16px; }
+    pre{ background:#0b1220; color:#e6f0ff; padding:12px; border-radius:6px; overflow:auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace; font-size:13px; max-height:520px; white-space: pre-wrap; word-break:break-word; }
+    ul{ margin:6px 0 0 18px; }
+    .btn{ background:#0369a1; color:#fff; padding:8px 10px; border-radius:6px; text-decoration:none; border:none; cursor:pointer; font-size:13px; }
+    .btn.secondary{ background:#e6eef8; color:#034048; border:1px solid #cfe7f6; }
+    .row{ display:flex; gap:8px; align-items:center; }
+    .meta{ font-size:13px; color:#334155; }
+    footer{ margin-top:14px; font-size:13px; color:#64748b; }
+    @media(max-width:960px){ .panels{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>bunfig.toml — 공유 미리보기</h1>
+        <div class="meta">파일: <code>bunfig.toml</code></div>
+      </div>
+      <div class="row">
+        <button id="shareBtn" class="btn">공유</button>
+        <button id="copyLink" class="btn secondary">링크 복사</button>
+      </div>
+    </header>
+
+    <div class="panels">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong>원시(TOML)</strong>
+          <div class="row">
+            <a id="openGithub" class="btn secondary" target="_blank" rel="noopener" href="https://github.com/taeyoungsue-beep/website/blob/BRANCH/path/to/file.toml">GitHub에서 열기</a>
+            <a id="openRaw" class="btn" target="_blank" rel="noopener" href="https://raw.githubusercontent.com/taeyoungsue-beep/website/BRANCH/path/to/file.toml">원시 보기(Raw)</a>
+          </div>
+        </div>
+
+        <pre id="tomlRaw">[install]
+# 24h supply-chain guard: skip package versions published less than a day ago.
+minimumReleaseAge = 86400
+# Each entry bypasses the 24h guard for one package — confirm with the user
+# before adding any.
+minimumReleaseAgeExcludes = ["@lovable.dev/vite-tanstack-config", "@lovable.dev/mcp-js", "@lovable.dev/vite-plugin-dev-server-bridge", "@lovable.dev/vite-plugin-hmr-gate"]</pre>
+
+        <div style="margin-top:12px;">
+          <button id="downloadHtml" class="btn">HTML 저장</button>
+          <button id="copyRaw" class="btn secondary">원시 복사</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>읽기 쉬운 렌더링</strong>
+
+        <div style="margin-top:12px;">
+          <div><b>Section</b>: install</div>
+          <div style="margin-top:8px;"><b>minimumReleaseAge</b>: 86400 (초) — 24시간</div>
+          <div style="margin-top:8px;"><b>minimumReleaseAgeExcludes</b>:</div>
+          <ul id="excludesList">
+            <li>@lovable.dev/vite-tanstack-config</li>
+            <li>@lovable.dev/mcp-js</li>
+            <li>@lovable.dev/vite-plugin-dev-server-bridge</li>
+            <li>@lovable.dev/vite-plugin-hmr-gate</li>
+          </ul>
+
+          <div style="margin-top:10px; color:#475569; font-size:13px;">
+            설명: minimumReleaseAge는 새로 배포된 패키지 버전이 최소 이 시간(초) 지난 것만 허용하여 공급망 위험을 낮추는 설정입니다. 목록의 패키지들은 예외로 처리됩니다.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      이 페이지의 "GitHub에서 열기" 버튼은 제공하신 URL(https://github.com/taeyoungsue-beep/website/blob/BRANCH/path/to/file.toml)을 사용합니다. BRANCH와 경로를 실제 값으로 바꾸면 실제 파일로 이동합니다.
+    </footer>
+  </div>
+
+  <script>
+    const rawText = document.getElementById('tomlRaw').innerText;
+    // Copy raw TOML
+    document.getElementById('copyRaw').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(rawText); alert('원시 TOML이 복사되었습니다.'); }
+      catch(e){ alert('복사 실패 — 수동으로 선택해 복사하세요.'); }
+    });
+
+    // Download HTML
+    document.getElementById('downloadHtml').addEventListener('click', () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'bunfig_preview.html'; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy share link (uses provided GitHub blob URL)
+    const shareUrl = 'https://github.com/taeyoungsue-beep/website/blob/BRANCH/path/to/file.toml';
+    document.getElementById('copyLink').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shareUrl); alert('링크가 복사되었습니다.'); }
+      catch(e){ alert('복사 실패 — 수동으로 복사하세요: ' + shareUrl); }
+    });
+
+    // Navigator share when available
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'bunfig.toml', text: 'bunfig.toml 파일', url: shareUrl }); }
+        catch(e){ /* user cancelled or error */ }
+      } else {
+        try { await navigator.clipboard.writeText(shareUrl); alert('공유 API 미지원: 링크가 복사되었습니다.'); }
+        catch(e){ alert('공유 실패 — 수동으로 복사하세요: ' + shareUrl); }
+      }
+    });
+
+    // Populate excludes list dynamically
+    (function populateExcludes(){
+      const m = rawText.match(/minimumReleaseAgeExcludes\\s*=\\s*\\[(.*)\\]/s);
+      if (!m) return;
+      const inner = m[1];
+      const items = inner.split(',').map(s => s.replace(/['"\\[\\]]/g,'').trim()).filter(Boolean);
+      const ul = document.getElementById('excludesList');
+      ul.innerHTML = '';
+      items.forEach(i => { const li = document.createElement('li'); li.textContent = i; ul.appendChild(li); });
+    })();
+  </script>
+</body>
+</html>
